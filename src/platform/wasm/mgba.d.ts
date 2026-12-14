@@ -706,6 +706,23 @@ declare namespace mGBA {
      */
     filePaths(): filePaths;
 
+    /** Native cartridge features after a successful single-player load. */
+    readonly gbaPeripherals?: {
+      solar: boolean;
+      gyro: boolean;
+      tilt: boolean;
+      rumble: boolean;
+    };
+
+    /** Select one of the desktop solar levels from 0 to 10. */
+    setSolarLevel(level: number): void;
+
+    /** Set signed tilt and angular velocity in the range -1 to 1. */
+    setMotion(tiltX: number, tiltY: number, gyroZ: number): void;
+
+    /** Peak rumble per presented frame, from 0 to 1. Zero stops the motor. */
+    onRumble?: (strength: number) => void;
+
     /** Called on the browser thread after a single-player frame is presented. */
     onFramePresented?: () => void;
 

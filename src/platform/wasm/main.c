@@ -4,6 +4,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 #include "main.h"
+#include "peripherals.h"
 #include "video-shader.h"
 
 #include <mgba-util/vfs.h>
@@ -401,6 +402,7 @@ EMSCRIPTEN_KEEPALIVE void quitGame() {
 
 		mCoreThreadEnd(renderer->thread);
 		mCoreThreadJoin(renderer->thread);
+		mWasmStopRumble();
 		free(renderer->thread);
 		renderer->thread = NULL;
 
@@ -475,6 +477,7 @@ EMSCRIPTEN_KEEPALIVE bool loadAutoSaveState() {
 		result = mCoreLoadStateNamed(renderer->core, vf, SAVESTATE_ALL);
 		vf->close(vf);
 		if (result) {
+			mWasmResetRumble();
 			mWasmResetAudioOutput(&renderer->audio);
 		}
 		mCoreThreadContinue(renderer->thread);
@@ -488,6 +491,7 @@ EMSCRIPTEN_KEEPALIVE void quickReload() {
 		mCoreThreadInterrupt(renderer->thread);
 
 		renderer->core->reset(renderer->core);
+		mWasmResetRumble();
 
 		if (renderer->restoreAutoSaveStateOnLoad) {
 			bool successfulLoad = loadAutoSaveState();
@@ -504,6 +508,7 @@ EMSCRIPTEN_KEEPALIVE void pauseGame() {
 
 	if (renderer->thread)
 		mCoreThreadPause(renderer->thread);
+	mWasmStopRumble();
 
 	renderer->autoSaveStateTimer.lastTime = 0;
 	renderer->fpsCounter.lastTime = 0;
@@ -615,6 +620,7 @@ EMSCRIPTEN_KEEPALIVE bool loadState(int slot) {
 		mCoreThreadInterrupt(renderer->thread);
 		result = mCoreLoadState(renderer->core, slot, SAVESTATE_ALL);
 		if (result) {
+			mWasmResetRumble();
 			mWasmResetAudioOutput(&renderer->audio);
 		}
 		mCoreThreadContinue(renderer->thread);
@@ -842,6 +848,7 @@ EMSCRIPTEN_KEEPALIVE bool loadGame(const char* name, const char* savePathOverrid
 	}
 	memset(renderer->outputBuffer, 0, w * h * BYTES_PER_PIXEL);
 	renderer->core->setVideoBuffer(renderer->core, renderer->outputBuffer, w);
+	mWasmInitPeripherals(renderer->core);
 
 	emscripten_resume_main_loop();
 	return true;
@@ -1405,6 +1412,7 @@ void runLoop() {
 			if (presented) {
 				if (renderer->showFpsCounter)
 					updateFPS();
+				mWasmPublishRumble();
 				EM_ASM({ if (Module['onFramePresented']) Module['onFramePresented'](); });
 			}
 		}

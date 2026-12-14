@@ -4,6 +4,9 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
+Module.setSolarLevel = (level) => Module._setSolarLevel(level);
+const motionAxis = value => Math.max(-1, Math.min(1, value)) || 0;
+Module.setMotion = (x, y, z) => Module._setMotion(motionAxis(x), motionAxis(y), motionAxis(z));
 Module.setFrameAudioEnabled = (enable) => Module._setFrameAudioEnabled(enable);
 Module.reopenAudioOutput = (context, bufferSize) => {
   Module['audioOutputContexts'] = [Module['SDL2'].audioContext, context];

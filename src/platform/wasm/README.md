@@ -180,3 +180,15 @@ See the repo [README](https://github.com/thenick775/mgba/tree/feature/wasm#readm
 - building from source
 - running the bundled demo
 - repository and implementation details
+
+## Single-player GBA cartridge peripherals
+
+After `loadGame` succeeds, check `gbaPeripherals` for the cartridge's
+`solar`, `tilt`, `gyro` and `rumble` flags. Use `setSolarLevel(0..10)` for the
+desktop solar scale. Call `setMotion(x, y, z)` with signed tilt on X and Y
+and angular velocity around Z, all normalized to -1 through 1. Send zeros
+when the input source stops. A new game starts at level 0 with no motion.
+
+Set `onRumble` to receive the peak motor intensity (0 through 1) on the
+browser thread. Renew a short effect for each positive update. Zero ends
+the effect. The host owns controller selection and device permissions.

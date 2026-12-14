@@ -15,7 +15,7 @@ set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} \
 	--flto \
 	-pthread \
 	--pre-js ${CMAKE_CURRENT_SOURCE_DIR}/pre.js")
-add_executable(${BINARY_NAME}.js main.c memory.c draw-fps.c video-shader.c audio-queue.c audio-tempo.c ../../third-party/sonic/sonic.c ../sdl/sdl-audio.c ../sdl/sdl-events.c)
+add_executable(${BINARY_NAME}.js main.c memory.c peripherals.c draw-fps.c video-shader.c audio-queue.c audio-tempo.c ../../third-party/sonic/sonic.c ../sdl/sdl-audio.c ../sdl/sdl-events.c)
 set(SHADER_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/shaders")
 file(GLOB_RECURSE SHADER_FILES CONFIGURE_DEPENDS "${SHADER_DIRECTORY}/*")
 target_link_options(${BINARY_NAME}.js PRIVATE
