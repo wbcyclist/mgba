@@ -375,30 +375,34 @@ void GBResizeSram(struct GB* gb, size_t size) {
 	}
 }
 
-void GBSramClean(struct GB* gb, uint32_t frameCount) {
-	// TODO: Share with GBASavedataClean
+bool GBSramFlush(struct GB* gb) {
 	if (!gb->sramVf) {
-		return;
+		return false;
 	}
-	if (mSavedataClean(&gb->sramDirty, &gb->sramDirtAge, frameCount)) {
-		if (gb->sramMaskWriteback) {
-			GBSavedataUnmask(gb);
-		}
-		if (gb->memory.mbcType == GB_MBC3_RTC) {
-			GBMBCRTCWrite(gb);
-		} else if (gb->memory.mbcType == GB_HuC3) {
-			GBMBCHuC3Write(gb);
-		} else if (gb->memory.mbcType == GB_TAMA5) {
-			GBMBCTAMA5Write(gb);
-		}
-		if (gb->sramVf == gb->sramRealVf) {
-			if (gb->memory.sram && gb->sramVf->sync(gb->sramVf, gb->memory.sram, gb->sramSize)) {
-				mLOG(GB_MEM, INFO, "Savedata synced");
-			} else {
-				mLOG(GB_MEM, INFO, "Savedata failed to sync!");
-			}
-		}
+	if (gb->sramMaskWriteback) {
+		GBSavedataUnmask(gb);
+	}
+	if (gb->memory.mbcType == GB_MBC3_RTC) {
+		GBMBCRTCWrite(gb);
+	} else if (gb->memory.mbcType == GB_HuC3) {
+		GBMBCHuC3Write(gb);
+	} else if (gb->memory.mbcType == GB_TAMA5) {
+		GBMBCTAMA5Write(gb);
+	}
+	if (gb->sramVf != gb->sramRealVf || !gb->sramSize) {
+		return true;
+	}
+	if (gb->memory.sram && gb->sramVf->sync(gb->sramVf, gb->memory.sram, gb->sramSize)) {
+		mLOG(GB_MEM, INFO, "Savedata synced");
+		return true;
+	}
+	mLOG(GB_MEM, INFO, "Savedata failed to sync!");
+	return false;
+}
 
+void GBSramClean(struct GB* gb, uint32_t frameCount) {
+	if (gb->sramVf && mSavedataClean(&gb->sramDirty, &gb->sramDirtAge, frameCount)) {
+		GBSramFlush(gb);
 		mCALLBACKS_INVOKE(gb, savedataUpdated);
 	}
 }

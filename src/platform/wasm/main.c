@@ -14,6 +14,9 @@
 #include <mgba/core/thread.h>
 #include <mgba/core/version.h>
 #include <mgba/gba/interface.h>
+#ifdef M_CORE_GB
+#include <mgba/internal/gb/gb.h>
+#endif
 #include <mgba/internal/gba/gba.h>
 #include <mgba/internal/gba/input.h>
 #include <mgba/internal/gba/sio.h>
@@ -424,12 +427,22 @@ EMSCRIPTEN_KEEPALIVE void quitMgba() {
 }
 
 EMSCRIPTEN_KEEPALIVE bool flushGBASave() {
-	if (!renderer->core || !renderer->thread || renderer->core->platform(renderer->core) != mPLATFORM_GBA)
+	struct mCore* core = renderer->core;
+	if (!core || !renderer->thread)
 		return false;
 	mCoreThreadInterrupt(renderer->thread);
-	struct GBA* gba = renderer->core->board;
-	struct GBASavedata* save = &gba->memory.savedata;
-	bool result = !save->dirty || GBASavedataFlush(save);
+	bool result = false;
+	if (core->platform(core) == mPLATFORM_GBA) {
+		struct GBA* gba = core->board;
+		struct GBASavedata* save = &gba->memory.savedata;
+		result = !save->dirty || GBASavedataFlush(save);
+	}
+#ifdef M_CORE_GB
+	if (core->platform(core) == mPLATFORM_GB) {
+		struct GB* gb = core->board;
+		result = !gb->sramDirty || GBSramFlush(gb);
+	}
+#endif
 	mCoreThreadContinue(renderer->thread);
 	return result;
 }

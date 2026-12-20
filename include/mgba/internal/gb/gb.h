@@ -182,6 +182,7 @@ bool GBLoadGBX(struct GBXMetadata* metadata, struct VFile* vf);
 
 void GBLoadBIOS(struct GB* gb, struct VFile* vf);
 
+bool GBSramFlush(struct GB* gb);
 void GBSramClean(struct GB* gb, uint32_t frameCount);
 void GBResizeSram(struct GB* gb, size_t size);
 void GBSavedataMask(struct GB* gb, struct VFile* vf, bool writeback);
