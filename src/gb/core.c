@@ -1219,7 +1219,16 @@ static bool _GBCoreSavedataRestore(struct mCore* core, const void* sram, size_t 
 	struct VFile* vf = gb->sramVf;
 	if (vf) {
 		vf->seek(vf, 0, SEEK_SET);
-		return vf->write(vf, sram, size) > 0;
+		if (vf->write(vf, sram, size) != (ssize_t) size) {
+			return false;
+		}
+#ifdef __EMSCRIPTEN__
+		// MEMFS writes do not update the mapped cartridge RAM. Exclude any RTC trailer.
+		if (gb->memory.sram) {
+			memcpy(gb->memory.sram, sram, size < gb->sramSize ? size : gb->sramSize);
+		}
+#endif
+		return true;
 	}
 	if (size > 0x20000) {
 		size = 0x20000;
